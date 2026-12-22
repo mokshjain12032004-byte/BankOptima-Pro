@@ -6,26 +6,114 @@ from team import MEMBERS,FACULTY
 PALETTE=["#27C7AD","#5C91F0","#F6BE56","#A78BFA","#FB7185","#59B8E8","#88C76A","#E98C4B"]
 CSS="""
 <style>
-.block-container{padding-top:2rem;max-width:1480px;padding-bottom:3rem}
-[data-testid="stAppViewContainer"]{background:radial-gradient(ellipse at 90% 0%,rgba(21,101,114,.16),transparent 45%)}
-[data-testid="stSidebar"]{border-right:1px solid rgba(148,163,184,.24)}
-[data-testid="stMetric"]{border:1px solid rgba(120,160,180,.28);border-radius:16px;padding:18px;background:rgba(72,120,150,.06);transition:transform .2s,border-color .2s}
-[data-testid="stMetric"]:hover{transform:translateY(-3px);border-color:#27C7AD}
-[data-testid="stTabs"] button{font-weight:600}
-.stButton button{border-radius:10px;transition:transform .2s,box-shadow .2s}
-.stButton button:hover{transform:translateY(-2px);box-shadow:0 5px 15px #14b8a633}
-.hero{position:relative;overflow:hidden;border:1px solid #265266;border-radius:24px;background:linear-gradient(110deg,#0b2035,#12465c,#0b2035);background-size:200% 200%;padding:42px;color:#edf7ff;animation:gradient 14s ease infinite;box-shadow:0 12px 32px #001b2920}
-.hero h1{font-size:clamp(32px,5vw,58px);line-height:1.05;letter-spacing:-1.5px;color:#fff;margin:10px 0}
-.hero p{font-size:17px;color:#d2e6ee;max-width:850px;margin:12px 0 0}
-.eyebrow{color:#73edcf;font-size:12px;font-weight:800;letter-spacing:2px}
-.faculty{margin:20px 0;border-left:4px solid #E8BD6D;padding:18px 22px;background:rgba(232,189,109,.08);border-radius:10px;}
+/* Shared visual tokens: work with Streamlit's light or dark theme. */
+:root {
+  --bo-teal:#26cdb5; --bo-blue:#5479f5; --bo-gold:#f4be67;
+  --bo-edge:color-mix(in srgb, var(--text-color, #c8d6e5) 17%, transparent);
+  --bo-panel:color-mix(in srgb, var(--background-color, #111827) 88%, transparent);
+}
+.block-container{padding-top:2.5rem;max-width:1480px;padding-bottom:3rem}
+/* Animated, low-contrast financial-terminal grid and aurora. No overlay on controls. */
+[data-testid="stAppViewContainer"] {
+  background-color:var(--background-color);
+  background-image:
+    radial-gradient(ellipse at 12% 20%,rgba(35,185,169,.20) 0%,transparent 43%),
+    radial-gradient(ellipse at 84% 12%,rgba(84,121,245,.22) 0%,transparent 45%),
+    radial-gradient(ellipse at 70% 95%,rgba(244,190,103,.11) 0%,transparent 42%),
+    linear-gradient(90deg,rgba(126,155,182,.075) 1px,transparent 1px),
+    linear-gradient(rgba(126,155,182,.075) 1px,transparent 1px);
+  background-size:145% 145%,150% 150%,140% 140%,42px 42px,42px 42px;
+  animation:boAurora 24s ease-in-out infinite;
+}
+@keyframes boAurora {
+  0%,100% {background-position:0% 0%,100% 0%,100% 100%,0 0,0 0}
+  50% {background-position:60% 45%,35% 60%,20% 60%,21px 21px,21px 21px}
+}
+[data-testid="stHeader"]{background:color-mix(in srgb,var(--background-color,#101826) 78%,transparent);backdrop-filter:blur(14px)}
+[data-testid="stSidebar"] {
+  background:linear-gradient(160deg,rgba(36,157,159,.13),transparent 42%,rgba(84,121,245,.09)), var(--secondary-background-color);
+  border-right:1px solid var(--bo-edge);
+}
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 {letter-spacing:-.7px}
+[data-testid="stSidebar"] [role="radiogroup"] label {
+  border-radius:9px;padding:3px 7px;transition:background .2s,transform .2s;
+}
+[data-testid="stSidebar"] [role="radiogroup"] label:hover {background:rgba(38,205,181,.10);transform:translateX(2px)}
+/* Global metrics/chart cards. Keep chart axes, controls and table contents native. */
+[data-testid="stMetric"],[data-testid="stPlotlyChart"],[data-testid="stDataFrame"],[data-testid="stExpander"] {
+  background:var(--bo-panel);
+  border:1px solid var(--bo-edge);
+  border-radius:16px;
+  box-shadow:0 7px 22px rgba(5,20,35,.08);
+}
+[data-testid="stMetric"]{
+  padding:18px 20px;
+  border-top:3px solid rgba(38,205,181,.7);
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+  animation:boReveal .55s ease both
+}
+[data-testid="stMetric"]:hover{transform:translateY(-4px);border-color:var(--bo-teal);box-shadow:0 9px 26px rgba(38,205,181,.15)}
+[data-testid="stMetricValue"]{font-weight:750;letter-spacing:-.55px}
+[data-testid="stPlotlyChart"]{padding:10px 8px 4px;transition:border-color .25s;animation:boReveal .45s ease both}
+[data-testid="stPlotlyChart"]:hover{border-color:rgba(38,205,181,.55)}
+[data-testid="stDataFrame"]{overflow:hidden}
+[data-testid="stTabs"] button{font-weight:650;border-radius:8px 8px 0 0;transition:background .18s}
+[data-testid="stTabs"] button:hover{background:rgba(38,205,181,.09)}
+[data-testid="stTabs"] button[aria-selected="true"]{background:rgba(38,205,181,.12)}
+.stButton button,.stDownloadButton button{
+  border-radius:11px;transition:transform .2s,box-shadow .2s,border-color .2s;
+}
+.stButton button:hover,.stDownloadButton button:hover{transform:translateY(-2px);border-color:var(--bo-teal);box-shadow:0 6px 22px rgba(38,205,181,.18)}
+.stButton button[kind="primary"]{background:linear-gradient(112deg,#137e89,#145b87);color:#fff;border:1px solid #2ba99e;font-weight:650}
+[data-testid="stImage"] img{border-radius:12px;background:#fff;padding:5px;box-shadow:0 6px 22px #081a2c22}
+/* Homepage: moving aurora, grid in the hero only, and a quiet sheen. */
+.hero {
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid #3b8199;border-radius:25px;
+  background:linear-gradient(120deg,#071b32 8%,#103c56 42%,#106764 68%,#112b50);
+  background-size:220% 220%;
+  padding:clamp(30px,4.5vw,62px);color:#edf7ff;
+  box-shadow:0 16px 50px rgba(5,25,44,.26);
+  animation:boHero 13s ease-in-out infinite,boReveal .6s ease both;
+}
+.hero:before {
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(131,223,229,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(131,223,229,.10) 1px,transparent 1px);
+  background-size:32px 32px;
+  mask-image:linear-gradient(90deg,transparent,#000);
+  animation:boGrid 16s linear infinite;
+}
+.hero:after {
+  content:"";position:absolute;width:55%;height:160%;right:-18%;top:-50%;
+  z-index:-1;pointer-events:none;border-radius:50%;background:radial-gradient(ellipse,rgba(89,239,210,.34),transparent 65%);
+  animation:boGlow 9s ease-in-out infinite;
+}
+.hero h1{font-size:clamp(34px,5.5vw,66px);line-height:1.06;letter-spacing:-2px;color:#fff;margin:12px 0;text-shadow:0 6px 26px #001a3160}
+.hero p{font-size:17px;line-height:1.55;color:#d7edf3;max-width:850px;margin:12px 0 0}
+.hero .eyebrow{color:#80f4d8;font-size:11px;font-weight:800;letter-spacing:2px}
+.faculty{
+  margin:20px 0;border:1px solid rgba(244,190,103,.35);border-left:4px solid var(--bo-gold);
+  padding:22px 24px;background:linear-gradient(105deg,rgba(244,190,103,.14),var(--bo-panel));
+  border-radius:15px;box-shadow:0 6px 24px rgba(76,56,24,.06)
+}
 .faculty strong{font-size:23px}
 .teamgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:10px 0 24px}
-.member{padding:17px;border:1px solid rgba(132,171,188,.35);border-radius:12px;font-weight:600;transition:transform .2s;background:rgba(148,163,184,.07)}
-.member:hover{transform:translateY(-3px)}
-@keyframes gradient{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.member{
+  position:relative;overflow:hidden;
+  padding:18px 19px;border:1px solid var(--bo-edge);
+  border-radius:13px;font-weight:650;
+  background:linear-gradient(112deg,rgba(38,205,181,.10),var(--bo-panel));
+  transition:transform .2s,border-color .2s,box-shadow .2s;
+  animation:boReveal .5s ease both
+}
+.member:nth-child(2){animation-delay:.05s}.member:nth-child(3){animation-delay:.10s}.member:nth-child(4){animation-delay:.15s}.member:nth-child(5){animation-delay:.20s}.member:nth-child(6){animation-delay:.25s}
+.member:hover{transform:translateY(-3px);border-color:var(--bo-teal);box-shadow:0 8px 24px rgba(38,205,181,.15)}
+@keyframes boHero{0%,100%{background-position:0% 40%}50%{background-position:100% 65%}}
+@keyframes boGrid{to{background-position:32px 32px}}
+@keyframes boGlow{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-18%,12%) scale(1.15)}}
+@keyframes boReveal{from{opacity:.1;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-@media(max-width:600px){.hero{padding:24px}}
+@media(max-width:600px){.hero{padding:25px}.block-container{padding-top:1.8rem}.hero h1{letter-spacing:-1px}.teamgrid{grid-template-columns:1fr}}
 </style>
 """
 def apply():
