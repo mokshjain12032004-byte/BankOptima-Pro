@@ -1,12 +1,16 @@
 # BankOptima Pro
 Dynamic Portfolio Optimization and Risk Analytics for the Indian Banking Sector
 
-**MBA Finance class project — Moksh Jain, NMIMS Bengaluru**
+**Financial Analytics | MBA 2025–2027 | NMIMS Bengaluru**
 
-BankOptima Pro is an independently authored banking-focused extension inspired by the FINA Template by Joshith Gopidi (2026), MIT License, available at https://github.com/JOS-RE/fin-app-tutorial. Retain the original fork's LICENSE and README. The original app and modules are unchanged.
+**Instructed by Dr Neha Chhabra Roy**
+
+Project team: Ankit Raj, Chirag Ligam, Gazal Bordia, Moksh Jain, Shweta Rajesh, Yadnya Patil.
+
+BankOptima Pro is an independently authored banking-focused extension inspired by the FINA Template by Joshith Gopidi (2026), MIT License, available at https://github.com/JOS-RE/fin-app-tutorial. This is an independent academic project; original teaching-template attribution is retained. The university logo was supplied by the project team; this is not an official university service.
 
 ## Launch
-Use Python 3.12. Install with `pip install -r bankoptima/requirements.txt` from the repository root and run `streamlit run bankoptima/app.py`. For Streamlit Community Cloud, choose repository `mokshjain12032004-byte/fin-app-tutorial`, branch `main` (or your chosen branch), main file path `bankoptima/app.py`.
+Use Python 3.12. Install with `pip install -r requirements.txt` from the repository root and run `streamlit run app.py`. For Streamlit Community Cloud, choose repository `mokshjain12032004-byte/BankOptima-Pro`, branch `main` (or your chosen branch), main file path `app.py`.
 
 ## Features
 - 25 Indian banks from 3 peer groups: PSU, private and small finance.
@@ -28,3 +32,15 @@ The optimizer uses SLSQP; max-return uses linear programming; max-Sharpe multi-s
 The full-horizon check accepts first/last observations within 10 calendar days of boundaries, requires 90% coverage of available market observations and at least 60 prices. Missing prices and their immediately following return are excluded, not filled. A newly listed bank may not be eligible for 5 or 10 years. The 1Y vs 5Y comparison deliberately uses only a common eligible universe. Market-feed delay, temporary rate limits and changes in listing are possible. The clearly marked synthetic demonstration mode uses generated rather than actual data; it is opt-in and never used automatically.
 
 This project is educational, not investment advice.
+
+## Version 2.0: Financial econometrics
+
+- Home page with the supplied NMIMS logo, all six members and instructor credit.
+- ARMA(p,q) via ARIMA(p,0,q) on percentage log returns; ARIMA(p,d,q) on adjusted closing prices. Admissible parameters are selectable. ADF, ACF/PACF, AIC/BIC, parameter estimates, residuals and Ljung–Box diagnostics. Fixed-origin 80/20 holdout with naive baseline, MAE/RMSE, and price-only MAPE. Refit the selected model on the full history for future forecasts and 95% prediction intervals.
+- ARCH(p) and GARCH(p,q) fitted on percentage log returns with constant mean and normal innovations. ARCH-LM before and after fitting, conditional daily volatility, analytic multi-step variance and volatility forecasts, AIC/BIC, parameter and persistence diagnostics.
+- Future observations are trading-step indices, not calendar dates. Missing observations are not imputed in the econometric module; successive available observations are treated as successive model steps. Unstable or nonconvergent estimates are flagged. Forecasts are model-dependent, uncertain and not recommendations. ARCH/GARCH are full-sample fitted volatility estimates, not held-out validation.
+- New chart palette, animated gradient, hover transitions and two allocation donut charts.
+- Separate model workbooks export forecasts and diagnostics.
+
+## Verification
+8 automated tests passed; mock-data Streamlit UI smoke tests passed for all four models, Home and portfolio dashboard; actual SBI data (247 observations) was retrieved and all four models converged on tested orders. Public deployment requires the owner to upload these files and check Sharing settings.

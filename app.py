@@ -16,38 +16,12 @@ import streamlit as st
 import yfinance as yf
 from engine import *
 
+from design import apply,home,PALETTE
+from econometrics_ui import render
 st.set_page_config(page_title="BankOptima Pro",page_icon="📊",layout="wide")
-st.markdown("""<style>
-.block-container{padding-top:2rem;max-width:1500px}
-[data-testid="stMetric"]{border:1px solid #d1d9e5;border-radius:12px;padding:16px}
-[data-testid="stSidebar"]{border-right:1px solid #d1d9e5}
-</style>""",unsafe_allow_html=True)
-st.title("BankOptima Pro")
-st.caption("INDIAN BANKING SECTOR  /  PORTFOLIO INTELLIGENCE & RISK ANALYTICS")
+apply()
 today=pd.Timestamp(datetime.now(ZoneInfo("Asia/Kolkata")).date())-pd.Timedelta(days=1)
 models=["Maximum Sharpe","Minimum variance","Equal weight","Maximum return","Target return"]
-with st.sidebar:
-    st.header("Configure analysis")
-    mode=st.radio("Data source",["Yahoo Finance","Synthetic demo (not market data)"])
-    universe=st.selectbox("Bank universe",["Original four banks","All 25 banks","PSU","Private","SFB","Custom"])
-    preset={"Original four banks":list(BANKS)[:4],"All 25 banks":list(BANKS),"Custom":[]}
-    default=preset.get(universe,[s for s,v in BANKS.items() if v[1]==universe])
-    symbols=st.multiselect("Select banks",list(BANKS),default=default,format_func=lambda s:f"{BANKS[s][0]} · {s[:-3]}",key="selection_"+universe)
-    horizon=st.selectbox("Historical horizon",["1 year","3 years","5 years","10 years","Custom"],index=0)
-    end=st.date_input("End date (last completed day)",value=today.date(),max_value=today.date())
-    auto_start=(pd.Timestamp(end)-pd.DateOffset(years=int(horizon.split()[0]) if horizon!="Custom" else 1)).date()
-    start=st.date_input("Start date",value=auto_start,max_value=end,key="start_"+horizon+"_"+str(end),disabled=horizon!="Custom")
-    strict=st.checkbox("Require full horizon per bank",value=True,help="Exclude incomplete, stale or sparse histories. Uncheck to permit shorter common history.")
-    rf=st.number_input("Annual risk-free rate (%)",0.,20.,6.5,.1)/100
-    cap=st.slider("Maximum weight per bank (%)",5,100,100,5)/100
-    amount=st.number_input("Illustrative investment (₹)",min_value=1000,value=100000,step=1000)
-    model=st.selectbox("Optimization strategy",models)
-    target=st.number_input("Target annual mean return (%)",-100.,300.,15.,1.)/100 if model=="Target return" else None
-    run=st.button("Run analysis",type="primary",width="stretch")
-    st.caption("MBA Finance project · Moksh Jain · Educational use only")
-    if st.button("Clear market-data cache"):
-        st.cache_data.clear()
-
 @st.cache_data(ttl=3600,show_spinner=False)
 def load(symbols,start,end,mode):
     if mode.startswith("Synthetic"):
@@ -68,6 +42,40 @@ def load(symbols,start,end,mode):
             pass
     return clean(prices.reindex(columns=symbols))
 
+with st.sidebar:
+    st.markdown("## BankOptima Pro")
+    st.caption("Financial analytics · NMIMS Bengaluru")
+    page=st.radio("Navigation",["Home","Portfolio intelligence","ARMA & ARIMA","ARCH & GARCH"],key="nav")
+if page=="Home":
+    home()
+    st.stop()
+if page!="Portfolio intelligence":
+    render(page,load,today)
+    st.stop()
+st.title("Portfolio intelligence")
+st.caption("BankOptima Pro · Banking portfolio optimization & risk analytics")
+with st.sidebar:
+    st.header("Configure analysis")
+    mode=st.radio("Data source",["Yahoo Finance","Synthetic demo (not market data)"])
+    universe=st.selectbox("Bank universe",["Original four banks","All 25 banks","PSU","Private","SFB","Custom"])
+    preset={"Original four banks":list(BANKS)[:4],"All 25 banks":list(BANKS),"Custom":[]}
+    default=preset.get(universe,[s for s,v in BANKS.items() if v[1]==universe])
+    symbols=st.multiselect("Select banks",list(BANKS),default=default,format_func=lambda s:f"{BANKS[s][0]} · {s[:-3]}",key="selection_"+universe)
+    horizon=st.selectbox("Historical horizon",["1 year","3 years","5 years","10 years","Custom"],index=0)
+    end=st.date_input("End date (last completed day)",value=today.date(),max_value=today.date())
+    auto_start=(pd.Timestamp(end)-pd.DateOffset(years=int(horizon.split()[0]) if horizon!="Custom" else 1)).date()
+    start=st.date_input("Start date",value=auto_start,max_value=end,key="start_"+horizon+"_"+str(end),disabled=horizon!="Custom")
+    strict=st.checkbox("Require full horizon per bank",value=True,help="Exclude incomplete, stale or sparse histories. Uncheck to permit shorter common history.")
+    rf=st.number_input("Annual risk-free rate (%)",0.,20.,6.5,.1)/100
+    cap=st.slider("Maximum weight per bank (%)",5,100,100,5)/100
+    amount=st.number_input("Illustrative investment (₹)",min_value=1000,value=100000,step=1000)
+    model=st.selectbox("Optimization strategy",models)
+    target=st.number_input("Target annual mean return (%)",-100.,300.,15.,1.)/100 if model=="Target return" else None
+    run=st.button("Run analysis",type="primary",width="stretch")
+    st.caption("NMIMS Bengaluru · Financial Analytics · Educational use only")
+    if st.button("Clear market-data cache"):
+        st.cache_data.clear()
+
 @st.cache_data(show_spinner=False,max_entries=12)
 def calculations(returns,rf,cap,model,target):
     chosen=solve(returns,model,rf,cap,target)
@@ -77,7 +85,7 @@ def calculations(returns,rf,cap,model,target):
 
 def line(data,title,y):
     fig=px.line(data,title=title,labels={"value":y,"index":"Date","variable":"Series"})
-    fig.update_layout(hovermode="x unified",legend_title_text="",margin=dict(l=5,r=5,t=50,b=5))
+    fig.update_layout(colorway=PALETTE,hovermode="x unified",legend_title_text="",margin=dict(l=5,r=5,t=50,b=5))
     st.plotly_chart(fig,width="stretch")
 
 def pct_table(df):
@@ -176,6 +184,17 @@ with tabs[1]:
     fig.update_layout(xaxis_tickformat=".0%",yaxis_tickformat=".0%",xaxis_title="Annualized volatility",yaxis_title="Expected annual mean return")
     st.plotly_chart(fig,width="stretch")
     st.subheader("Portfolio allocation")
+    alloc_view=allocation.loc[allocation[model]>1e-7].reset_index()
+    left,right=st.columns([1,1])
+    with left:
+        donut=px.pie(alloc_view,names="Bank",values=model,hole=.55,color_discrete_sequence=PALETTE,title="Optimized weight allocation")
+        donut.update_traces(textposition="inside",textinfo="percent")
+        st.plotly_chart(donut,width="stretch")
+    with right:
+        by_group=pd.DataFrame({"Group":[BANKS[s][1] for s in allocation.index],"Weight":allocation[model].values}).groupby("Group",as_index=False).sum()
+        group_fig=px.pie(by_group,names="Group",values="Weight",hole=.55,color_discrete_sequence=PALETTE,title="Bank category allocation")
+        group_fig.update_traces(textinfo="percent+label")
+        st.plotly_chart(group_fig,width="stretch")
     st.plotly_chart(px.bar(allocation.reset_index(),x="Bank",y=model,color="Bank",labels={model:"Weight"}).update_layout(yaxis_tickformat=".0%",showlegend=False),width="stretch")
     st.dataframe(allocation.style.format({**{m:"{:.2%}" for m in weights},"Illustrative INR":"₹{:,.2f}"}),width="stretch")
 with tabs[2]:
@@ -246,5 +265,5 @@ with tabs[5]:
 - Sortino uses downside deviation relative to daily risk-free rate; historical VaR and CVaR are one-day losses at 95% confidence.
 - SLSQP solves constrained mean-variance models; maximum return uses linear programming. Max Sharpe uses multiple starts, not a guarantee of global optimality.
 - Missing prices are not filled. Historical returns require consecutive observed prices, and incomplete common rows are dropped.
-- The original FINA teaching template is credited to [JOS-RE/fin-app-tutorial](https://github.com/JOS-RE/fin-app-tutorial) by Joshith Gopidi (MIT License, 2026). This separate app is an independently written extension for Moksh Jain's MBA Finance class. Original repository LICENSE and README remain untouched.
+- The original FINA teaching template is credited to [JOS-RE/fin-app-tutorial](https://github.com/JOS-RE/fin-app-tutorial) by Joshith Gopidi (MIT License, 2026). This separate app is an independently written extension for the NMIMS Bengaluru Financial Analytics project team. Original repository LICENSE and README remain untouched.
 - Historical educational simulation; not financial advice.""")
