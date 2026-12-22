@@ -129,9 +129,9 @@ def home():
     with b:
         st.subheader("SVKM’s NMIMS Bengaluru")
         st.caption("School of Business Management · MBA 2025–2027 · Financial Analytics")
-    st.markdown('<div class="hero"><div class="eyebrow">FINANCIAL ANALYTICS | BANKING SECTOR</div><h1>BankOptima Pro</h1><p>Banking Portfolio Intelligence &amp; Financial Econometrics</p><p>Explore the risk–return trade-off, model price dynamics and forecast conditional volatility for 25 Indian banks.</p></div>',unsafe_allow_html=True)
+    st.markdown('<div class="hero"><div class="eyebrow">FINANCIAL ANALYTICS | BANKING SECTOR</div><h1>BankOptima Pro</h1><p>Banking Portfolio Intelligence &amp; Financial Econometrics</p><p>Explore the risk–return trade-off, model price and volatility dynamics, analyze long-run relationships and simulate trading strategies for 25 Indian banks.</p></div>',unsafe_allow_html=True)
     a,b,c=st.columns(3)
-    a.metric("Indian banks",25);b.metric("Portfolio strategies",5);c.metric("Econometric models",4)
+    a.metric("Indian banks",25);b.metric("Portfolio strategies",5);c.metric("Econometric models",5)
     st.markdown(f'<div class="faculty">INSTRUCTED BY<br><strong>{FACULTY}</strong></div>',unsafe_allow_html=True)
     st.subheader("Project team")
     st.markdown('<div class="teamgrid">'+''.join(f'<div class="member">{n}</div>' for n in MEMBERS)+'</div>',unsafe_allow_html=True)
@@ -149,5 +149,14 @@ def home():
         st.markdown("#### ARCH / GARCH")
         st.write("Volatility clustering, ARCH-LM, conditional volatility and volatility forecasts.")
         st.button("Open volatility lab",key="home_vol",width="stretch",on_click=lambda:st.session_state.update(nav="ARCH & GARCH"))
+    a,b=st.columns(2)
+    with a:
+        st.markdown("#### ARDL modelling")
+        st.write("Market and macro factors, stationarity, short-run effects and bounds testing.")
+        st.button("Open ARDL lab",key="home_ardl",width="stretch",on_click=lambda:st.session_state.update(nav="ARDL modelling"))
+    with b:
+        st.markdown("#### Algorithmic trading")
+        st.write("Five rule-based strategies, historical execution signals, trading costs and equity curves.")
+        st.button("Open trading lab",key="home_trade",width="stretch",on_click=lambda:st.session_state.update(nav="Algorithmic trading"))
     st.divider()
     st.caption("Academic project · Yahoo Finance (historical daily data) · Educational analysis, not investment advice. Inspired by the FINA teaching template by Joshith Gopidi (MIT). NMIMS logo supplied by the project team; academic project, not an official university service.")

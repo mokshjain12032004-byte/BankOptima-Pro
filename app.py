@@ -18,6 +18,7 @@ from engine import *
 
 from design import apply,home,PALETTE
 from econometrics_ui import render
+from advanced_ui import ardl_page,trading_page
 st.set_page_config(page_title="BankOptima Pro",page_icon="📊",layout="wide")
 apply()
 today=pd.Timestamp(datetime.now(ZoneInfo("Asia/Kolkata")).date())-pd.Timedelta(days=1)
@@ -44,10 +45,16 @@ def load(symbols,start,end,mode):
 
 with st.sidebar:
     st.markdown("## BankOptima Pro")
-    st.caption("Financial analytics · NMIMS Bengaluru | V2.1.1")
-    page=st.radio("Navigation",["Home","Portfolio intelligence","ARMA & ARIMA","ARCH & GARCH"],key="nav")
+    st.caption("Financial analytics · NMIMS Bengaluru | V3.0")
+    page=st.radio("Navigation",["Home","Portfolio intelligence","ARMA & ARIMA","ARCH & GARCH","ARDL modelling","Algorithmic trading"],key="nav")
 if page=="Home":
     home()
+    st.stop()
+if page=="ARDL modelling":
+    ardl_page(load,today)
+    st.stop()
+if page=="Algorithmic trading":
+    trading_page(load,today)
     st.stop()
 if page!="Portfolio intelligence":
     render(page,load,today)
