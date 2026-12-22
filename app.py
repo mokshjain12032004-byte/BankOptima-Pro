@@ -44,7 +44,7 @@ def load(symbols,start,end,mode):
 
 with st.sidebar:
     st.markdown("## BankOptima Pro")
-    st.caption("Financial analytics · NMIMS Bengaluru")
+        st.caption("Financial analytics · NMIMS Bengaluru | V2.1.1")
     page=st.radio("Navigation",["Home","Portfolio intelligence","ARMA & ARIMA","ARCH & GARCH"],key="nav")
 if page=="Home":
     home()
